@@ -1,20 +1,20 @@
-
 # Build GPT from Scratch
 
-A hands-on implementation of a GPT-style language model using Python and PyTorch, inspired by Andrej Karpathy's "Let's build GPT from scratch" lecture series.
+A hands-on implementation of a GPT-style language model using Python and PyTorch, exploring the core concepts behind Large Language Models (LLMs) through practical implementation.
 
 ## Objective
 
-The goal of this project is to understand the fundamental building blocks of GPT architecture by implementing them step by step, rather than relying on pre-built language models or high-level abstractions.
+The goal of this project is to understand how GPT-style language models work internally by building one from scratch. The implementation focuses on the fundamental components of modern LLMs, including tokenization, embeddings, self-attention, Transformer architecture, model training, and autoregressive text generation.
 
 ## Project Roadmap
 
 - [x] Set up project environment and dataset
-- [ ] Implement character-level tokenization
-- [ ] Prepare training and validation datasets
+- [x] Implement character-level tokenization
+- [x] Prepare training and validation datasets
+- [x] Implement random batch generation
 - [ ] Build a Bigram Language Model
 - [ ] Implement model training and evaluation
-- [ ] Implement text generation
+- [ ] Implement autoregressive text generation
 - [ ] Understand and implement self-attention
 - [ ] Build multi-head attention
 - [ ] Implement feed-forward networks
@@ -31,25 +31,31 @@ The goal of this project is to understand the fundamental building blocks of GPT
 
 ## Dataset
 
-The project uses `input.txt` as its training corpus.
+The project currently uses a character-level text corpus (`input.txt`) for training and experimentation.
 
-## Learning Approach
+## Core Concepts
 
-Each component will be implemented incrementally, with emphasis on understanding:
-
-- Tensor dimensions and data flow
-- Embeddings and positional information
-- Attention mechanisms
+- Character-level tokenization and vocabulary construction
+- Token embeddings and positional embeddings
+- Next-token prediction
+- Self-attention and multi-head attention
+- Transformer blocks
 - Loss calculation and optimization
 - Autoregressive text generation
-- Transformer architecture
 
-## Inspiration
+## Project Progress
 
-Based on the educational lecture series by Andrej Karpathy:
+### 1. Dataset Preparation and Batching — Completed
 
-[Let's build GPT from scratch](https://www.youtube.com/@AndrejKarpathy)
+- Loaded and processed the text corpus.
+- Built character-to-integer (`stoi`) and integer-to-character (`itos`) mappings.
+- Implemented encoding and decoding functions.
+- Converted the encoded text into a PyTorch tensor.
+- Split the dataset into 90% training and 10% validation data.
+- Implemented `get_batch()` to generate random input-target batches for next-token prediction.
 
-## Project Status
+**Current configuration:**
+- `batch_size = 4`
+- `block_size = 8`
 
-Currently in the initial setup phase. Implementation will be added progressively as the project develops.
+### 2. Bigram Language Model — In Progress
