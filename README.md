@@ -12,9 +12,9 @@ The goal of this project is to understand how GPT-style language models work int
 - [x] Implement character-level tokenization
 - [x] Prepare training and validation datasets
 - [x] Implement random batch generation
-- [ ] Build a Bigram Language Model
-- [ ] Implement model training and evaluation
-- [ ] Implement autoregressive text generation
+- [x] Build a Bigram Language Model
+- [x] Implement model training and evaluation
+- [x] Implement autoregressive text generation
 - [ ] Understand and implement self-attention
 - [ ] Build multi-head attention
 - [ ] Implement feed-forward networks
@@ -58,4 +58,33 @@ The project currently uses a character-level text corpus (`input.txt`) for train
 - `batch_size = 4`
 - `block_size = 8`
 
-### 2. Bigram Language Model — In Progress
+### 2. Bigram Language Model — Completed
+
+Implemented a character-level Bigram Language Model using PyTorch.
+
+**Implementation details:**
+- Created a `BigramLanguageModel` class inheriting from `torch.nn.Module`.
+- Used `nn.Embedding` as a learnable lookup table to generate logits for next-character prediction.
+- Implemented the forward pass to calculate logits and cross-entropy loss.
+- Implemented autoregressive text generation using softmax and multinomial sampling.
+- Trained the model using the AdamW optimizer and backpropagation.
+- Implemented training and validation loss evaluation.
+- Generated text samples from the trained model.
+
+**Training configuration:**
+- `batch_size = 32`
+- `block_size = 8`
+- `vocab_size = 65`
+- `max_iters = 3000`
+- `learning_rate = 0.01`
+
+**Training results:**
+
+| Metric | Initial | Final |
+|---|---:|---:|
+| Training loss | 4.7365 | 2.4570 |
+| Validation loss | 4.7284 | 2.4846 |
+
+The model successfully learned character-level transition patterns and generated text using autoregressive sampling.
+
+**Key learning:** Understood how embedding layers, logits, cross-entropy loss, backpropagation, optimization, and autoregressive generation work together in a language model.

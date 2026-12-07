@@ -2,16 +2,17 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from data import get_batch, decode
+from data import get_batch, decode, vocab_size, device
 
-# paramteres
-batch_size = 32
-block_size = 8
+# parameters
 max_iters = 3000
+eval_interval = 500
+eval_iters = 100
+learning_rate = 1e-2
 
 class BigramLanguageModel(nn.Module):  # creating a python class that inherits from Pytorch nn.Module
 
-    def __init__(self):
+    def __init__(self, vocab_size):
         super().__init__()  # initialize the parent class
         self.embedding_layer = nn.Embedding(vocab_size,vocab_size)
 
@@ -27,9 +28,10 @@ class BigramLanguageModel(nn.Module):  # creating a python class that inherits f
         
         return logits,loss  
 
+    @torch.no_grad()
     def generate(self,idx, max_new_tokens):
         for _ in range(max_new_tokens):
-            logits, loss =  self(idx)  # class the forward method of the model
+            logits, loss =  self(idx)  # calls the forward method of the model
             # focus only on the last time step
             logits = logits[:,-1,:]  # (B,T,C)---> (B,C)
             probs = F.softmax(logits, dim=-1) # channel dimension
@@ -40,7 +42,7 @@ class BigramLanguageModel(nn.Module):  # creating a python class that inherits f
             
         return idx
 
-model = BigramLanguageModel()    
+model = BigramLanguageModel(vocab_size).to(device)    
 
 @torch.no_grad()
 def estimate_loss():
@@ -48,9 +50,9 @@ def estimate_loss():
     results = {}
 
     for split in ['train', 'val']:
-        losses = torch.zeros(100)
+        losses = torch.zeros(eval_iters,device=device)
 
-        for k in range(100):
+        for k in range(eval_iters):
             xb, yb = get_batch(split)
             logits, loss = model(xb, yb)
             losses[k] = loss.item()
@@ -61,10 +63,10 @@ def estimate_loss():
     return results
 
 ## ----Optimization
-optimizer = torch.optim.AdamW(model.parameters(),lr=1e-3)
+optimizer = torch.optim.AdamW(model.parameters(),lr=learning_rate)
 
 for iter in range(max_iters):
-    if iter % 300 == 0:
+    if iter % eval_interval == 0:
         losses = estimate_loss()
         print(
             f"Step {iter}: "
@@ -81,7 +83,7 @@ for iter in range(max_iters):
 
 model.eval()
 ## To check the generator
-context = torch.zeros((1,1),dtype=torch.long)
+context = torch.zeros((1,1),dtype=torch.long, device=device)
 with torch.no_grad():
     generated = model.generate(context, max_new_tokens=100)
 print(generated)
