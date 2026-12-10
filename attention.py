@@ -75,13 +75,13 @@ print("Output shape:", out.shape)
 print("Output:", out[0])"""
 
 B,T,C = 4,8,32
-x = torch.randn(B,T,C)
-print("x shape is",x.shape)  #-->[4,8,32]
+
 
 # parameters
 block_size = 8
 num_heads = 4
 head_size = C//num_heads # 32//4=8
+dropout = 0.2
 
 class Head(nn.Module):
     '''A single Head Attention'''
@@ -90,6 +90,7 @@ class Head(nn.Module):
         self.key = nn.Linear(C, head_size, bias=False)
         self.query = nn.Linear(C, head_size, bias=False)
         self.value = nn.Linear (C, head_size, bias=False)
+        self.dropout = nn.Dropout(dropout)
         # Casual Masking
         self.register_buffer(
             'tril',
@@ -105,12 +106,11 @@ class Head(nn.Module):
         wei = wei/ (k.shape[-1]**0.5)
         wei = wei.masked_fill(self.tril[:T,:T]==0, float('-inf'))
         wei = F.softmax(wei, dim=-1)
+        wei = self.dropout(wei)
         out = wei @ v
         return out
 
-head = Head(head_size)
-output = head(x)
-print(output.shape)
+
 
 
 class MultiHeadAttention(nn.Module):
@@ -123,16 +123,29 @@ class MultiHeadAttention(nn.Module):
 
         # output projection
         self.proj = nn.Linear(num_heads*head_size,C)
+        # introduce dropout
+        self.dropout = nn.Dropout(dropout)
 
     def forward(self,x):
         out = torch.cat([h(x) for h in self.heads], dim=-1) # this only joins the output. It doesn't learn how to mix information across different heads
         # project concatenated output
         out = self.proj(out)
+        out = self.dropout(out)
         return out
 
+if __name__=='__main__':
+    x = torch.randn(B,T,C)
+    print("x shape is",x.shape)  #-->[4,8,32]
+    head = Head(head_size)
+    output = head(x)
+    print(output.shape)
 
-mha = MultiHeadAttention(num_heads, head_size)
-outputm = mha(x)
-print("Input shape:", x.shape)
-print("Multi-head output shape:", outputm.shape)
 
+    mha = MultiHeadAttention(num_heads, head_size)
+    outputm = mha(x)
+    residual_out = outputm + x
+    print("Input shape:", x.shape)
+    print("Multi-head output shape:", outputm.shape)
+    print("residual output shape:",residual_out.shape)
+
+    ## Layer Normalization(LayerNorm)
