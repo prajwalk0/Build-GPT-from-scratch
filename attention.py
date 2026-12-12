@@ -98,23 +98,23 @@ class Head(nn.Module):
         )
 
     def forward(self,x):
-        k = self.key(x)
+        k = self.key(x)   #(B,T,head_size=8)
         q = self.query(x)
         v = self.value(x)
 
-        wei = q @ k.transpose(-2,-1)
+        wei = q @ k.transpose(-2,-1) # (B,T, head_size) @ (B, head_size, T)--> (B,T,T)
         wei = wei/ (k.shape[-1]**0.5)
         wei = wei.masked_fill(self.tril[:T,:T]==0, float('-inf'))
-        wei = F.softmax(wei, dim=-1)
+        wei = F.softmax(wei, dim=-1)   # (B,T,T)
         wei = self.dropout(wei)
-        out = wei @ v
+        out = wei @ v  # (B,T,T) @ (B,T,head_size) --> (B,T, head_size=8)
         return out
 
 
 
 
 class MultiHeadAttention(nn.Module):
-    def __init__(self, num_heads, head_size):
+    def __init__(self, num_heads, head_size):   #(num_heads=4, head_size=8)
         super().__init__()
         ## nn.ModuleList() creates four independent heads
         self.heads = nn.ModuleList(                       
@@ -122,20 +122,20 @@ class MultiHeadAttention(nn.Module):
         )
 
         # output projection
-        self.proj = nn.Linear(num_heads*head_size,C)
+        self.proj = nn.Linear(num_heads*head_size,C)  
         # introduce dropout
         self.dropout = nn.Dropout(dropout)
 
     def forward(self,x):
         out = torch.cat([h(x) for h in self.heads], dim=-1) # this only joins the output. It doesn't learn how to mix information across different heads
         # project concatenated output
-        out = self.proj(out)
+        out = self.proj(out)  
         out = self.dropout(out)
         return out
 
 if __name__=='__main__':
     x = torch.randn(B,T,C)
-    print("x shape is",x.shape)  #-->[4,8,32]
+    #print("x shape is",x.shape)  #-->[4,8,32]
     head = Head(head_size)
     output = head(x)
     print(output.shape)
@@ -144,7 +144,7 @@ if __name__=='__main__':
     mha = MultiHeadAttention(num_heads, head_size)
     outputm = mha(x)
     residual_out = outputm + x
-    print("Input shape:", x.shape)
+    #print("Input shape:", x.shape)
     print("Multi-head output shape:", outputm.shape)
     print("residual output shape:",residual_out.shape)
 

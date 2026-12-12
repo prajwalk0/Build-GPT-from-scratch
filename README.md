@@ -1,126 +1,36 @@
 # Build GPT from Scratch
 
-A hands-on implementation of a GPT-style language model using Python and PyTorch, exploring the core concepts behind Large Language Models (LLMs) through practical implementation.
+A hands-on PyTorch project that starts with a character-level bigram model and builds up to a decoder-only Transformer trained on Tiny Shakespeare.
 
 ## Objective
 
-The goal of this project is to understand how GPT-style language models work internally by building one from scratch. The implementation focuses on the fundamental components of modern LLMs, including tokenization, embeddings, self-attention, Transformer architecture, model training, and autoregressive text generation.
+Understand how GPT-style language models learn to predict the next token by working through tokenization, embeddings, causal self-attention, Transformer blocks, training, and autoregressive generation.
 
 ## Project Roadmap
 
-- [x] Set up project environment and dataset
-- [x] Implement character-level tokenization
-- [x] Prepare training and validation datasets
-- [x] Implement random batch generation
-- [x] Build a Bigram Language Model
-- [x] Implement model training and evaluation
-- [x] Implement autoregressive text generation
-- [x] Implement single-head self-attention
-- [x] Implement multi-head attention
-- [ ] Understand and implement residual connections
-- [ ] Implement dropout
-- [ ] Implement layer normalization
-- [ ] Build feed-forward networks
-- [ ] Assemble the Transformer block
-- [ ] Implement token and positional embeddings
-- [ ] Build a GPT-style language model
-- [ ] Train and generate text using the completed model
-
-## Tech Stack
-
-- Python
-- PyTorch
-- NumPy
+- [x] Build a character vocabulary and encode the dataset
+- [x] Split the corpus into training and validation sets and implement batching
+- [x] Train a bigram language model as a baseline
+- [x] Implement single-head and multi-head causal self-attention
+- [x] Build Transformer blocks with feed-forward layers, residual connections, layer normalization, and dropout
+- [x] Add token and positional embeddings and a next-character prediction head
+- [x] Train the GPT-style model and generate text
 
 ## Dataset
 
-The project currently uses a character-level text corpus (`input.txt`) for training and experimentation.
+The project uses Tiny Shakespeare in `input.txt`. Each unique character maps to an integer ID, giving a vocabulary of 65 tokens. The first 90% of the corpus is used for training and the remaining 10% for validation. Each target sequence is the corresponding input sequence shifted by one character.
 
-## Core Concepts
+## Implementation
 
-- Character-level tokenization and vocabulary construction
-- Token embeddings and positional embeddings
-- Next-token prediction
-- Query, Key, and Value representations
-- Scaled dot-product attention
-- Causal masking
-- Single-head and multi-head self-attention
-- Transformer blocks
-- Loss calculation and optimization
-- Backpropagation and gradient-based learning
-- Autoregressive text generation
+### Bigram Baseline
 
-## Project Progress
+The bigram model uses a learnable embedding table to produce next-character logits from the current character. It was trained with cross-entropy loss and AdamW and reached a validation loss of approximately **2.48**.
 
-### 1. Dataset Preparation and Batching — Completed
+### Causal Self-Attention
 
-- Loaded and processed the text corpus.
-- Built character-to-integer (`stoi`) and integer-to-character (`itos`) mappings.
-- Implemented encoding and decoding functions.
-- Converted the encoded text into a PyTorch tensor.
-- Split the dataset into 90% training and 10% validation data.
-- Implemented `get_batch()` to generate random input-target batches for next-token prediction.
+Each attention head learns separate query, key, and value projections. A causal mask limits each token to its own position and earlier positions. Multi-head attention concatenates the head outputs and applies a learned linear projection.
 
-**Current configuration:**
-- `batch_size = 4`
-- `block_size = 8`
-
-### 2. Bigram Language Model — Completed
-
-Implemented a character-level Bigram Language Model using PyTorch.
-
-**Implementation details:**
-
-- Created a `BigramLanguageModel` class inheriting from `torch.nn.Module`.
-- Used `nn.Embedding` as a learnable lookup table to generate logits for next-character prediction.
-- Implemented the forward pass to calculate logits and cross-entropy loss.
-- Implemented autoregressive text generation using softmax and multinomial sampling.
-- Trained the model using the AdamW optimizer and backpropagation.
-- Implemented training and validation loss evaluation.
-- Generated text samples from the trained model.
-
-**Training configuration:**
-- `batch_size = 32`
-- `block_size = 8`
-- `vocab_size = 65`
-- `max_iters = 3000`
-- `learning_rate = 0.01`
-
-**Training results:**
-
-| Metric | Initial | Final |
-|---|---:|---:|
-| Training loss | 4.7365 | 2.4570 |
-| Validation loss | 4.7284 | 2.4846 |
-
-The model successfully learned character-level transition patterns and generated text using autoregressive sampling.
-
-**Key learning:** Understood how embedding layers, logits, cross-entropy loss, backpropagation, optimization, and autoregressive generation work together in a language model.
-
-### 3. Self-Attention and Multi-Head Attention — Implementation Completed
-
-Implemented single-head and multi-head self-attention mechanisms in PyTorch.
-
-**Implementation details:**
-
-- Generated Query, Key, and Value representations using separate `nn.Linear` layers.
-- Calculated attention scores using Query-Key dot products.
-- Applied scaling using the square root of the head dimension.
-- Implemented causal masking to prevent tokens from attending to future positions.
-- Applied softmax to obtain attention weights.
-- Calculated contextual representations through weighted aggregation of Value vectors.
-- Created multiple independent attention heads using `nn.ModuleList`.
-- Concatenated the outputs of multiple heads.
-- Applied a learnable output projection to combine information from the heads.
-
-**Current test configuration:**
-- `batch_size = 4`
-- `block_size = 8`
-- `n_embd = 32`
-- `num_heads = 4`
-- `head_size = 8`
-
-**Output shape:**
+The standalone attention demo used 4 sequences of 8 characters, with 32 features per character and 4 attention heads.
 
 ```text
 Input:                  [4, 8, 32]
@@ -129,13 +39,47 @@ Concatenated output:    [4, 8, 32]
 Projected output:       [4, 8, 32]
 ```
 
-**Key learning:** Understood how self-attention computes relationships between tokens, aggregates contextual information, and combines multiple attention heads to produce richer token representations.
+### GPT-Style Model
 
-*Next steps:* Residual connections, dropout, layer normalization, and feed-forward networks before assembling the complete Transformer block.
+The model adds learned token and positional embeddings, passes them through stacked Transformer blocks, and projects the result to 65 next-character logits at each position. During generation, it samples one character at a time using the last position's logits and feeds back up to the most recent 64 characters.
 
-## Future Goals
+## GPT Training Results
 
-- Complete the Transformer architecture.
-- Understand the internal workings of GPT-style language models.
-- Train a GPT model on a text corpus.
-- Experiment with model configurations and text generation.
+| Setting | Value |
+|---|---:|
+| Parameters | 816,705 |
+| Batch size | 16 |
+| Context window | 64 characters |
+| Embedding width | 128 |
+| Attention heads | 4 |
+| Transformer blocks | 4 |
+| Dropout | 0.2 |
+| Training steps | 3,000 |
+| Learning rate | 0.0003 |
+
+| Cross-entropy loss | Initial | Final |
+|---|---:|---:|
+| Training | 4.5227 | 1.8585 |
+| Validation | 4.5222 | 1.9513 |
+
+The generated sample shows patterns from the training corpus, including uppercase speaker labels, line breaks, and fragments of dialogue.
+
+```text
+CUSLET:
+Hith feend mer love the crieat; your you reang hence
+Husto monestey as haved he sbyind puss ole,
+And fid in withmas slow destlarvazs so way her des:
+Ler weak my do putiright! lire, in satiry,
+I and the me I not sumbe.
+```
+
+## Run
+
+With Python and PyTorch installed, run the script from the directory containing `input.txt`.
+
+```bash
+python gpt.py
+```
+
+The script prints training and validation losses, then generates a text sample.
+

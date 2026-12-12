@@ -22,12 +22,12 @@ class Block (nn.Module):
 # hyperparameters
 B,T,C = 4,8,32
 num_heads = 4
-
+n_layer = 3
 x= torch.randn(B,T,C)
 
 if __name__=='__main__':
     #block = Block(C,num_heads)
-    n_layer = 3
+    #n_layer = 3
     """block = nn.Sequential(
         Block(C,num_heads),
         Block(C,num_heads),
